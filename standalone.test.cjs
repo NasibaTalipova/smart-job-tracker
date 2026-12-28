@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const demo={exports:{}};
+new Function('module','exports',script)(demo,demo.exports);
+const {summarize,revise,filterItems}=demo.exports;
+const data=[{id:1,status:'applied'},{id:2,status:'offer'}];assert.deepEqual(summarize(data),{total:2,active:1,offers:1});assert.equal(revise(data,1,'interview')[0].status,'interview');assert.equal(data[0].status,'applied');assert.equal(filterItems(data,'offer').length,1);assert.throws(()=>revise(data,1,'bad'));
+console.log('Demo assertions passed');
